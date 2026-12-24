@@ -3,6 +3,7 @@ from feature_extractor import extract_features
 from train_model import train_model
 from ml_detector import detect_anomalies
 from datetime import datetime
+from pathlib import Path
 
 def explain_row(row):
     reasons = []
@@ -35,7 +36,8 @@ def run_pipeline():
 
     # 5) write SOC-style alerts
     alerts_written = 0
-    with open("logs/alerts.log", "a") as log:
+    Path("logs").mkdir(exist_ok=True)
+    with open("logs/alerts.log", "a", encoding="utf-8") as log:
         for _, row in feature_df.iterrows():
             if row["pred"] == -1:
                 reason = explain_row(row)

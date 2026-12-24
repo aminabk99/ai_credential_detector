@@ -75,7 +75,6 @@ python desktop_app.py
 
 **4. Run the pipeline directly**
 ```bash
-mkdir logs
 python src/main.py
 ```
 Check `logs/alerts.log` for output.
