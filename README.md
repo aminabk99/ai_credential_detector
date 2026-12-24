@@ -3,7 +3,7 @@
 # 🤖 AI Credential Stuffing Detector
 ### Distinguishing Human Logins from Bot Attacks Using Machine Learning
 
-A Python-based anomaly detection system that analyzes login traffic per IP address and classifies attempts as **human or bot** using an **Isolation Forest** model — with both a Streamlit web UI and a Tkinter desktop app.
+A Python-based anomaly detection system that analyzes simulated login traffic per IP address and classifies attempts as **human or bot** using an **Isolation Forest** model — with both a Streamlit web UI and a Tkinter desktop app.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-IsolationForest-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
@@ -43,7 +43,7 @@ Test set: **212 windows, 59 of them attacks.**
 
 **What this actually shows — the interesting part is the threshold, not the ranking.** Every ML model *ranks* attacks near-perfectly (ROC-AUC ≈ 1.00) — the window features separate cleanly. But at their **default operating points** they behave completely differently: Isolation Forest is far too conservative and misses 63% of attacks (recall 0.37), One-Class SVM flags *everything* (100% false-positive rate), and Local Outlier Factor happens to land right. Even a four-line rule baseline reaches 0.80 F1 and beats Isolation Forest's default threshold. The takeaway a detector like this teaches: **for anomaly detection, calibrating the decision threshold matters more than picking the model.**
 
-**Honesty note.** These numbers are on *labeled simulated* traffic, so the AUCs are high because the simulation is separable. Real login streams are noisier — treat this as a controlled model comparison, not a production SLA. Reproduce with:
+**Honesty note.** These numbers are on *labeled simulated* traffic, so the AUCs are high because the simulation is separable: simulated humans almost never log in twice in the same minute. The split is by window, not by IP, so the same attacker IPs appear in both the training and test sets. The apps use Isolation Forest, which missed 63% of attack windows here. Real login streams are noisier — treat this as a controlled model comparison, not a production SLA. Reproduce with:
 
 ```bash
 python -m src.evaluate      # prints the table above, writes eval/metrics.json
@@ -75,6 +75,7 @@ python desktop_app.py
 
 **4. Run the pipeline directly**
 ```bash
+mkdir logs
 python src/main.py
 ```
 Check `logs/alerts.log` for output.
